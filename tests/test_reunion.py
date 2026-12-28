@@ -187,7 +187,7 @@ def test_code_limits_win_over_a_bad_brain(monkeypatch):
     assert all("memory" not in x[0] for x in sent[1:])                                  # the card goes only to the arena
     assert turn("choose")[0]["topic"] in a.topic["offered"]
     assert turn("debate")[1]
-    assert 0 <= turn("vote")[0]["option"] < 3
+    assert 0 <= turn("vote")[0]["option"] < len(a.options())   # a twist may add a fourth option
 
 def test_grab_is_answered_only_if_the_arena_knows_it(monkeypatch):
     a = arena(5); chair = until(a, "choose")[0]["agent"]; me = until(a, "debate")[0]["agent"]; to = next(k for k in a.st["stage"] if k != me)
