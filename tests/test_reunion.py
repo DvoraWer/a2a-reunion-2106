@@ -368,3 +368,9 @@ def test_arena_carries_envelopes_only_to_public_sites(monkeypatch):
         assert c.post("/api/box/key", json={"url": bad}).status_code == 400, bad
     assert appmod._check_url(" my-agent.vercel.app/ ") == "https://my-agent.vercel.app" == appmod._check_url("https://my-agent.vercel.app/x?y=1")
     assert c.post("/api/box", json={"url": "https://a.vercel.app", "epk": 1}).status_code == 400
+
+
+def test_both_kinds_of_supabase_keys():
+    from orchestrator.store import SupabaseStore
+    new, old = SupabaseStore("https://x.supabase.co/", "sb_secret_abc\n"), SupabaseStore("https://x.supabase.co/rest/v1/", "eyJabc")
+    assert new.h["apikey"] == "sb_secret_abc" and "Authorization" not in new.h and old.h["Authorization"] == "Bearer eyJabc" and new.base == old.base == "https://x.supabase.co/rest/v1/rooms"
