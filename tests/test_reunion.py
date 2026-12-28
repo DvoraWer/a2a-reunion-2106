@@ -374,3 +374,10 @@ def test_both_kinds_of_supabase_keys():
     from orchestrator.store import SupabaseStore
     new, old = SupabaseStore("https://x.supabase.co/", "sb_secret_abc\n"), SupabaseStore("https://x.supabase.co/rest/v1/", "eyJabc")
     assert new.h["apikey"] == "sb_secret_abc" and "Authorization" not in new.h and old.h["Authorization"] == "Bearer eyJabc" and new.base == old.base == "https://x.supabase.co/rest/v1/rooms"
+
+
+def test_offline_questionnaire_is_up_to_date():
+    import importlib.util, pathlib
+    root = pathlib.Path(__file__).parent.parent; spec = importlib.util.spec_from_file_location("make_offline", root / "tools" / "make_offline.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    page = m.OUT.read_text(encoding="utf-8")
+    assert page == m.make() and "://" not in page and "/font.css" not in page and "<script src" not in page      # nothing is loaded from outside
